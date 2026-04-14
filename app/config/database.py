@@ -8,7 +8,6 @@ settings = get_settings()
 
 Base = declarative_base()
 
-# Module-level pool references — initialised during lifespan startup
 _write_pool: asyncpg.Pool | None = None
 _read_pool: asyncpg.Pool | None = None
 

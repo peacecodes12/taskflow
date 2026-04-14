@@ -48,7 +48,7 @@ class Task(Base):
             TaskStatus,
             name="task_status",
             native_enum=True,
-            create_type=False,          # type already created in migration
+            create_type=False,
         ),
         nullable=False,
         default=TaskStatus.TODO,

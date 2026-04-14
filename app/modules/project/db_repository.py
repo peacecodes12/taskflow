@@ -9,12 +9,6 @@ async def get_projects_for_user(
     page: int = 1,
     limit: int = 10,
 ) -> list[asyncpg.Record]:
-    """
-    COUNT(*) OVER() gives total matching projects alongside each row —
-    no separate count query needed.
-    DISTINCT with window function requires a subquery so the window
-    runs after DISTINCT deduplication.
-    """
     offset = (page - 1) * limit
     return await conn.fetch(
         """
@@ -96,11 +90,6 @@ async def update_project_as_owner(
     name: Optional[str],
     description: Optional[str],
 ) -> Optional[asyncpg.Record]:
-    """
-    UPDATE with owner check in WHERE — single query.
-    Returns None if project doesn't exist OR user is not the owner.
-    Caller distinguishes the two cases with a separate existence check only if needed.
-    """
     return await conn.fetchrow(
         """
         UPDATE projects
@@ -120,10 +109,6 @@ async def soft_delete_project_as_owner(
     project_id: str,
     owner_id: str,
 ) -> Optional[asyncpg.Record]:
-    """
-    Soft delete with owner check baked in — single query.
-    Returns the deleted row if successful, None if not found or not owner.
-    """
     return await conn.fetchrow(
         """
         UPDATE projects
@@ -138,7 +123,6 @@ async def soft_delete_project_as_owner(
 
 
 async def project_exists(conn: asyncpg.Connection, project_id: str) -> bool:
-    """Used only to distinguish 404 vs 403 after a failed owner-check update."""
     row = await conn.fetchrow(
         "SELECT 1 FROM projects WHERE id = $1::uuid AND deleted_at IS NULL",
         project_id,
@@ -167,7 +151,6 @@ async def get_tasks_for_project(conn: asyncpg.Connection, project_id: str) -> li
     )
 
 async def get_project_by_id(conn: asyncpg.Connection, project_id: str) -> Optional[asyncpg.Record]:
-    """Used by update, delete and permission checks — returns project row only."""
     return await conn.fetchrow(
         """
         SELECT id, name, description, owner_id, created_at

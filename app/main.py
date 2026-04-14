@@ -17,14 +17,12 @@ from app.modules.tasks.router import router as tasks_router
 settings = get_settings()
 
 
-# ── Lifespan: startup + graceful shutdown ─────────────────────────────────────
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     setup_logger()
     await init_pools()
     yield
-    # Everything below runs on SIGTERM / shutdown
     await close_pools()
 
 
